@@ -1,45 +1,38 @@
-const fs = require('fs');
-const path = require('path');
-const sortBy = require('lodash.sortby');
-const { promisify } = require('util');
+import { writeFile } from 'node:fs/promises';
+import path from 'node:path';
 
-const geonames = require('./util/geonames');
+import { getCities, getCountries } from './util/geonames.js';
 
-const writeFile = promisify(fs.writeFile);
+// stable sort by a string field, using plain code point comparison
+const sortBy = (items, key) =>
+  items.toSorted((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0));
 
 const exportData = async (countries, filename) => {
-  const filepath = path.join(__dirname, `../build/${filename}`);
+  const filepath = path.join(import.meta.dirname, `../build/${filename}`);
   await writeFile(filepath, JSON.stringify({ countries }, null, 2), 'utf8');
 
   console.log(`Exported data to build/${filename}`);
 };
 
-const run = async () => {
-  const rawCountries = await geonames.getCountries();
-  const countries = sortBy(rawCountries, 'name');
+const rawCountries = await getCountries();
+const countries = sortBy(rawCountries, 'name');
 
-  await exportData(countries, 'countries.json');
+await exportData(countries, 'countries.json');
 
-  const cities = await geonames.getCities();
+const cities = await getCities();
 
-  const countriesWithCities = countries.reduce((result, country) => {
-    const countryCities = cities.filter(
-      ({ country_code: countryCode }) => countryCode === country.iso,
-    );
+const countriesWithCities = countries.map((country) => {
+  const countryCities = cities.filter(
+    ({ country_code: countryCode }) => countryCode === country.iso,
+  );
 
-    return [
-      ...result,
-      {
-        ...country,
-        cities: sortBy(
-          countryCities.map(({ name, asciiname }) => ({ name, asciiname })),
-          'asciiname',
-        ),
-      },
-    ];
-  }, []);
+  return {
+    ...country,
+    cities: sortBy(
+      countryCities.map(({ name, asciiname }) => ({ name, asciiname })),
+      'asciiname',
+    ),
+  };
+});
 
-  await exportData(countriesWithCities, 'countries-with-cities.json');
-};
-
-run();
+await exportData(countriesWithCities, 'countries-with-cities.json');

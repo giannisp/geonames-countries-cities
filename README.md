@@ -2,20 +2,34 @@
 
 ## Description
 
--   Export geonames countries to JSON.
--   Export combined geonames countries and main cities to JSON.
+- Export geonames countries to JSON.
+- Export combined geonames countries and main cities (population > 15000) to JSON.
+
+No runtime dependencies, only Node.js built-ins.
 
 ## Requirements
 
--   NodeJS 18.x
+- Node.js 26.14+ (see `.nvmrc`, run `nvm use`)
+- `make`, `curl`, `unzip`
 
 ## Install
 
 `make`
 
+Creates the `data` and `build` directories, downloads the geonames data files into `data`, and installs dev dependencies.
+
 ## Run
 
 `npm start`
+
+Writes the output to:
+
+- `build/countries.json`
+- `build/countries-with-cities.json`
+
+## Lint
+
+`npm run eslint`
 
 ## Customize output
 
@@ -24,4 +38,4 @@ Please note that `country.name` and `city.asciiname` fields are used for sorting
 
 ## Field info
 
-http://download.geonames.org/export/dump/
+https://download.geonames.org/export/dump/

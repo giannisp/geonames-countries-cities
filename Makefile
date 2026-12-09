@@ -1,8 +1,8 @@
 DATA_DIR=data
 BUILD_DIR=build
 
-COUNTRIES=http://download.geonames.org/export/dump/countryInfo.txt
-CITIES=http://download.geonames.org/export/dump/cities15000.zip
+COUNTRIES=https://download.geonames.org/export/dump/countryInfo.txt
+CITIES=https://download.geonames.org/export/dump/cities15000.zip
 
 all: dirs download install
 
